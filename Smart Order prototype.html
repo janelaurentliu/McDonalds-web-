@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Order prototype</title>
+<meta name="claude:search" content="Prototipe website pemesanan makanan cepat saji untuk tugas kuliah, bergaya aplikasi food ordering: banner promo geser, kategori, daftar menu dengan tombol tambah, keranjang melayang, checkout dengan status pembayaran otomatis, pelacakan pesanan, chatbot bantuan, rekomendasi, poin, misi, dan dompet voucher. Warna arang dengan aksen oranye dan ilustrasi makanan. Semua data dan transaksi hanya simulasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F3EE,#121110);--card:light-dark(#FFFFFF,#1D1B19);--ink:light-dark(#1A1817,#F3EFEA);--muted:light-dark(#6E6760,#ADA59C);--line:light-dark(#E8E2DA,#2E2A27);--soft:light-dark(#FFF0E6,#2A1E16);--brand:#F26B21;--bink:light-dark(#C24E0E,#FF9558);--deep:#1A1817;--ai:light-dark(#2457D6,#8DB0FF);--aisoft:light-dark(#EAF0FF,#1A2238);--ok:light-dark(#1F7A43,#62D293);--oksoft:light-dark(#E5F5EB,#16291C);--warn:light-dark(#8A5A00,#F5C15B);--warnsoft:light-dark(#FFF4D6,#30270E);--bad:light-dark(#B42318,#FF8A80);--sh:0 1px 2px #0000000d,0 6px 20px #0000000f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+a{color:var(--bink)}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;border:0;background:var(--brand);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.btn.dark{background:var(--deep);color:#fff}.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:12px}.btn.ai{background:var(--ai)}.btn.blk{width:100%}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--soft);color:var(--bink)}
+.chip.ai{background:var(--aisoft);color:var(--ai)}.chip.ok{background:var(--oksoft);color:var(--ok)}.chip.warn{background:var(--warnsoft);color:var(--warn)}.chip.gray{background:var(--line);color:var(--ink)}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh)}
+.muted{color:var(--muted)}
+#proto{background:#000;color:#FFD9C2;font-size:13px;padding:7px 16px;text-align:center;position:sticky;top:0;z-index:30;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#proto b{color:#fff}
+@media(max-width:860px){#proto .full{display:none}}
+header{position:sticky;top:33px;z-index:25;background:var(--card);box-shadow:0 1px 0 var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.logo i{width:40px;height:40px;border-radius:12px;background:var(--deep);display:grid;place-items:center;color:var(--brand);font:800 15px "Plus Jakarta Sans",sans-serif;font-style:normal}
+.logo b{display:block;font-size:17px;line-height:1.1}.logo small{display:block;font-size:12px;color:var(--muted)}
+.where{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px;min-height:44px;text-align:left;max-width:280px}
+.where b{display:block;font-size:13px}.where span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav.top{display:flex;gap:2px;flex:1;justify-content:center}
+nav.top a{padding:9px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-weight:600;font-size:15px}
+nav.top a.on{color:var(--ink);background:var(--bg)}
+.hr{display:flex;gap:8px;align-items:center;margin-left:auto}
+.ib{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);text-decoration:none}
+.ib span{position:absolute;top:-6px;right:-6px;background:var(--brand);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
+nav.tab{display:none}
+@media(max-width:900px){nav.top,.hide-m{display:none}
+ nav.tab{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--card);box-shadow:0 -1px 0 var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+ nav.tab a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);text-decoration:none;padding:4px 0;min-height:48px;justify-content:center}
+ nav.tab a.on{color:var(--bink)}
+ body{padding-bottom:76px}
+ .where{max-width:none;flex:1}}
+</style>
+<div id="proto"><b>Prototipe tugas kuliah</b> · Bukan situs resmi McDonald's<span class="full"> · Konsep Smart Order · Menu, harga, akun, dan pembayaran hanya simulasi</span></div>
+<header>
+ <div class="wrap">
+  <a class="logo" href="#home" aria-label="Smart Order, beranda"><i>SO</i><span class="hide-m"><b>Smart Order</b><small>konsep untuk McDonald's Indonesia</small></span></a>
+  <button class="where" id="where" aria-label="Ganti cara pesan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b id="wMode">Delivery</b><span id="wAddr">Jl. Contoh Kampus No. 12, Bandung</span></span></button>
+  <nav class="top" aria-label="Navigasi utama">
+   <a href="#home" data-r="home">Beranda</a><a href="#menu" data-r="menu">Menu</a><a href="#promo" data-r="promo">Promo</a><a href="#track" data-r="track">Pesanan</a><a href="#rewards" data-r="rewards">Rewards</a><a href="#help" data-r="help">Bantuan</a>
+  </nav>
+  <div class="hr">
+   <a class="ib" href="#account" aria-label="Akun"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+   <a class="ib" href="#cart" aria-label="Keranjang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 12h-11z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span id="cartCount">0</span></a>
+  </div>
+ </div>
+</header>
+<nav class="tab" aria-label="Navigasi bawah">
+ <a href="#home" data-r="home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Beranda</a>
+ <a href="#menu" data-r="menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10h16M5 10c0-4 3-6 7-6s7 2 7 6M5 14h14a1 1 0 0 1 0 0c0 3-2 5-7 5s-7-2-7-5z"/></svg>Menu</a>
+ <a href="#promo" data-r="promo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V5h18v4a3 3 0 0 0 0 6v4H3v-4a3 3 0 0 0 0-6z"/><path d="M10 9l4 6"/></svg>Promo</a>
+ <a href="#track" data-r="track"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>Pesanan</a>
+ <a href="#rewards" data-r="rewards"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z"/></svg>Rewards</a>
+</nav>
+
+<main id="app" tabindex="-1"><div class="wrap" style="padding-block:48px"><p class="muted">Memuat…</p></div></main>
+
+<style>
+footer{background:var(--deep);color:#E6DED4;margin-top:56px}
+footer .wrap{padding-block:40px;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+footer h3{font-size:15px;color:#fff;margin-bottom:10px}
+footer a{color:#E6DED4;text-decoration:none;display:block;padding:3px 0;font-size:14px}
+footer p{font-size:13px;color:#B9AFA4;margin:0}
+</style>
+<footer><div class="wrap">
+ <div><h3>Smart Order</h3><p>Prototipe tugas AoL Commercializing Emerging Technology, BINUS University Bandung. Bukan situs resmi dan tidak berafiliasi dengan McDonald's.</p></div>
+ <div><h3>Peta situs · Pesan</h3><a href="#home">Beranda</a><a href="#menu">Menu</a><a href="#cart">Keranjang</a><a href="#checkout">Checkout</a></div>
+ <div><h3>Peta situs · Setelah pesan</h3><a href="#track">Lacak Pesanan</a><a href="#rewards">Rewards &amp; Misi</a><a href="#promo">Promo &amp; Voucher</a></div>
+ <div><h3>Peta situs · Akun &amp; bantuan</h3><a href="#account">Akun</a><a href="#help">Pusat Bantuan</a><a href="#" data-bot="1">Tanya McBot</a></div>
+</div></footer>
+
+<style>
+#cbar{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:34;width:min(560px,calc(100vw - 32px));display:none;align-items:center;gap:12px;background:var(--deep);color:#fff;border-radius:18px;padding:10px 10px 10px 18px;text-decoration:none;box-shadow:0 12px 30px #0004}
+#cbar.show{display:flex}
+#cbar b{font-size:16px}#cbar small{display:block;color:#CFC6BB;font-size:13px}
+#cbar .btn{margin-left:auto}
+#botBtn{position:fixed;right:18px;bottom:20px;z-index:36;width:56px;height:56px;border-radius:18px;border:0;background:var(--ai);color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px #2457d655}
+body.hasbar #botBtn{bottom:92px}
+@media(max-width:900px){#cbar{bottom:84px}#botBtn{bottom:84px}body.hasbar #botBtn{bottom:156px}}
+#bot{position:fixed;right:18px;bottom:86px;z-index:41;width:min(390px,calc(100vw - 24px));height:min(580px,calc(100vh - 150px));display:none;flex-direction:column;background:var(--card);border-radius:22px;box-shadow:0 24px 60px #0005;overflow:hidden}
+#bot.open{display:flex}
+@media(max-width:900px){#bot{right:12px;bottom:84px}}
+#bot .bh{background:var(--ai);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+#bot .bh b{display:block}#bot .bh small{opacity:.85;font-size:12px}
+#bot .bh button{margin-left:auto;background:#ffffff30;border:0;color:#fff;width:40px;height:40px;border-radius:12px;font-size:20px}
+#msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px}
+.m.b{background:var(--card);align-self:flex-start;border-bottom-left-radius:4px;box-shadow:var(--sh)}
+.m.u{background:var(--ai);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.m .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#sugg{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:var(--bg)}
+#sugg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+#botForm{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#botForm input{flex:1;min-height:46px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--bg)}
+#modal{position:fixed;inset:0;z-index:60;background:#0009;display:none;align-items:center;justify-content:center;padding:16px}
+#modal.open{display:flex}
+#modal .box{background:var(--card);border-radius:24px;max-width:480px;width:100%;padding:24px;max-height:90vh;overflow:auto}
+@media(max-width:600px){#modal{align-items:flex-end;padding:0}#modal .box{border-radius:24px 24px 0 0;max-height:88vh}}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:110px;z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,420px);pointer-events:none}
+.toast{background:var(--deep);color:#fff;padding:11px 16px;border-radius:14px;font-size:14px;box-shadow:0 10px 30px #0004;width:100%;animation:tin .25s ease}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+</style>
+<a id="cbar" href="#cart"><span><b id="cbN">0 item</b><small id="cbS">Rp0</small></span><span class="btn sm">Lihat keranjang</span></a>
+<button id="botBtn" aria-controls="bot" aria-expanded="false" aria-label="Tanya McBot"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="18" rx="7" fill="#fff"/><circle cx="12" cy="17" r="2.4" fill="#2457D6"/><circle cx="20" cy="17" r="2.4" fill="#2457D6"/><path d="M16 3v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+<section id="bot" role="dialog" aria-label="McBot, asisten AI">
+ <div class="bh"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="8" width="24" height="18" rx="7" fill="#fff"/><circle cx="12" cy="17" r="2.4" fill="#2457D6"/><circle cx="20" cy="17" r="2.4" fill="#2457D6"/></svg><div><b>McBot</b><small>Asisten AI · simulasi · 24 jam</small></div><button id="botX" aria-label="Tutup chat">×</button></div>
+ <div id="msgs" aria-live="polite"></div>
+ <div id="sugg"></div>
+ <form id="botForm"><input id="botIn" placeholder="Tulis pertanyaan…" autocomplete="off" aria-label="Pertanyaan untuk McBot"><button class="btn sm ai">Kirim</button></form>
+</section>
+<div id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<style>
+.sec{padding-block:28px}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sh h2{font-size:clamp(22px,2.6vw,28px)}
+.sh a{font-weight:700;font-size:15px;text-decoration:none}
+.ptitle{font-size:clamp(28px,3.6vw,38px);margin-bottom:4px}
+/* carousel */
+.car{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:26px}
+.car::-webkit-scrollbar{display:none}
+.slide{scroll-snap-align:start;border-radius:26px;color:#fff;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:12px;padding:clamp(22px,4vw,48px);min-height:340px;position:relative;overflow:hidden}
+.slide h2{font-size:clamp(30px,4.4vw,50px);margin:12px 0 10px}
+.slide p{color:#ffffffd0;margin:0 0 18px;max-width:30em}
+.slide svg.ill{width:100%;height:auto;max-height:300px}
+@media(max-width:700px){.slide{grid-template-columns:1fr;min-height:0}.slide svg.ill{max-height:180px;order:-1}}
+.cnav{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:12px}
+.cnav button.arr{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.dots i.on{width:22px;background:var(--brand)}
+/* mode seg */
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);padding:6px;border-radius:18px;box-shadow:var(--sh)}
+.seg button{border:0;background:transparent;border-radius:13px;min-height:54px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted)}
+.seg button small{font-weight:500;font-size:12px}
+.seg button.on{background:var(--deep);color:#fff}
+@media(max-width:560px){.seg button small{display:none}}
+/* categories */
+.cats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(92px,1fr);gap:12px;overflow-x:auto;padding:4px 2px 8px}
+.cat{border:0;background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.cat svg{width:64px;height:48px}
+.cat.on{outline:2px solid var(--brand)}
+/* product cards */
+.hs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,250px);gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.pc{scroll-snap-align:start;display:flex;flex-direction:column;overflow:hidden}
+.pc .pic{background:radial-gradient(circle at 50% 60%,var(--soft),transparent 70%);display:grid;place-items:center;padding:14px 10px 4px;border:0;cursor:pointer}
+.pc .pic svg{width:86%;height:auto}
+.pc .b{padding:4px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pc h3{font-size:16px}
+.why{font-size:12px;color:var(--ai);font-weight:700}
+.pr{font-weight:800;font-size:17px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.plus{width:40px;height:40px;border-radius:12px;border:0;background:var(--brand);color:#fff;font-size:22px;font-weight:700;display:grid;place-items:center;flex:none}
+.stp2{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:12px;padding:2px}
+.stp2 button{width:36px;height:36px;border:0;border-radius:10px;background:var(--card);font-weight:800;font-size:18px;color:var(--bink)}
+.stp2 b{min-width:22px;text-align:center}
+/* menu list */
+.mlay{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:120px;display:flex;flex-direction:column;gap:4px}
+.side button{border:0;background:transparent;text-align:left;padding:11px 14px;border-radius:12px;font-weight:700;color:var(--muted);min-height:44px}
+.side button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.chips{display:none;gap:8px;overflow-x:auto;padding-bottom:6px;position:sticky;top:101px;background:var(--bg);z-index:5;padding-top:8px}
+.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.chips button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+@media(max-width:900px){.mlay{grid-template-columns:1fr}.side{display:none}.chips{display:flex}}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.mi{display:flex;gap:14px;padding:12px;align-items:center}
+.mi .pic{width:108px;flex:none;aspect-ratio:1;border-radius:16px;background:var(--soft);display:grid;place-items:center;border:0;padding:8px;cursor:pointer}
+.mi .pic svg{width:100%;height:auto}
+.mi .t{flex:1;display:flex;flex-direction:column;gap:3px}
+.mi h3{font-size:16px}
+.mi p{margin:0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mgrp{margin:18px 0 10px;font-size:20px}
+/* layout pieces */
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.panel{padding:20px;display:flex;flex-direction:column;gap:14px}
+.panel h3{font-size:18px}
+.line{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.line .pic{width:64px;flex:none;background:var(--soft);border-radius:14px;padding:6px}
+.sum{position:sticky;top:120px}
+.r{display:flex;justify-content:space-between;gap:12px}
+.tot{font-weight:800;font-size:24px}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.field input,.field select{min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--bg);font-weight:500}
+.opt{display:flex;gap:12px;align-items:center;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer}
+.opt.on{border-color:var(--brand);background:var(--soft)}
+.opt input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+.pm{width:42px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;flex:none}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.st{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.st i{height:8px;border-radius:4px;background:var(--line)}
+.st.done i{background:var(--ok)}.st.done{color:var(--ink)}.st.now i{background:var(--brand)}.st.now{color:var(--bink)}
+@media(max-width:560px){.steps{grid-template-columns:1fr}.st{flex-direction:row;align-items:center}.st i{width:40px;flex:none}}
+.big{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--brand);border-radius:5px}
+.badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.badge{text-align:center;font-size:12px}.badge svg{width:54px;height:54px}.badge.off{opacity:.35}
+details.faq{border-bottom:1px solid var(--line);padding:14px 0}details.faq:last-child{border:0}
+details.faq summary{font-weight:700;cursor:pointer}
+.vch{display:flex;overflow:hidden}
+.vch .l{background:var(--brand);color:#fff;padding:14px;display:grid;place-items:center;font-weight:800;font-size:20px;min-width:88px;text-align:center;position:relative}
+.vch .l::after{content:"";position:absolute;right:-7px;top:0;bottom:0;width:14px;background:radial-gradient(circle at 7px 10px,var(--card) 5px,transparent 6px) 0 0/14px 20px repeat-y}
+.vch.used .l,.vch.exp .l{background:var(--muted)}
+.vch .c{padding:14px 14px 14px 20px;flex:1;display:flex;flex-direction:column;gap:6px}
+.stars button{background:none;border:0;padding:4px;font-size:34px;color:var(--line);line-height:1}
+.tabs{display:flex;gap:6px;background:var(--card);padding:5px;border-radius:14px;box-shadow:var(--sh);width:max-content;max-width:100%;overflow-x:auto}
+.tabs button{border:0;background:transparent;min-height:40px;padding:0 14px;border-radius:10px;font-weight:700;color:var(--muted);flex:none}
+.tabs button.on{background:var(--deep);color:#fff}
+.empty{text-align:center;padding:48px 16px}
+.dd :is(path,rect,circle,ellipse):not([stroke]):not([fill="#0000001f"]){stroke:#1A1817;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.dd g[fill^="#"]>*{stroke:none!important}
+.dd .sq{fill:none;stroke:#1A1817;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.slide .dd .sq{stroke:#FFD9C2}
+.hand{font-family:Caveat,cursive;font-weight:700;font-size:1.35em;line-height:1}
+.slide{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23ffffff14' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 20c6-6 12 6 18 0s12 6 18 0'/%3E%3Cpath d='M80 70l4 8 8 4-8 4-4 8-4-8-8-4 8-4z'/%3E%3Ccircle cx='30' cy='90' r='6'/%3E%3Cpath d='M90 20l10 10M100 20L90 30'/%3E%3C/g%3E%3C/svg%3E")}
+
+</style>
+
+<script>
+{
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const $=s=>document.querySelector(s);
+const strip=s=>s.replace(/<\/?svg[^>]*>/g,'');
+
+/* ---------- original food illustrations ---------- */
+const DEFS=`<defs><linearGradient id="gBun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0A853"/><stop offset="1" stop-color="#C9772C"/></linearGradient><linearGradient id="gPat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B3A22"/><stop offset="1" stop-color="#3E1F12"/></linearGradient><linearGradient id="gFry" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFD35C"/><stop offset="1" stop-color="#E9A92A"/></linearGradient><linearGradient id="gChk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7A04E"/><stop offset="1" stop-color="#A9571C"/></linearGradient><linearGradient id="gCup" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCD5CB"/></linearGradient><linearGradient id="gBox" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F57D35"/><stop offset="1" stop-color="#D3530F"/></linearGradient></defs>`;
+const DECO=`<g class="sq"><path d="M14 22l3 6 6 3-6 3-3 6-3-6-6-3 6-3z"/><path d="M140 30c4-4 8 4 12 0"/><path d="M136 14l6 6M142 14l-6 6"/><circle cx="148" cy="88" r="3"/></g>`;
+const ART={
+burger:`<svg class="dd" viewBox="0 0 160 120" aria-hidden="true">${DEFS}${DECO}<ellipse cx="80" cy="110" rx="58" ry="7" fill="#0000001f"/><path d="M24 84h112c0 12-8 20-20 20H44c-12 0-20-8-20-20z" fill="url(#gBun)"/><path d="M30 92c20 4 80 4 100 0" stroke="#F6C17E" stroke-width="3" fill="none" opacity=".7"/><rect x="22" y="70" width="116" height="16" rx="8" fill="url(#gPat)"/><path d="M26 74c10-2 20 2 30 0s20-2 30 0 20 2 30 0 16-2 20 0" stroke="#8A4C2C" stroke-width="2" fill="none"/><path d="M18 68c8 6 12-2 20 4s12-2 20 4 12-2 20 4 12-2 20 4 12-2 20 4 10-4 18 0v-8H18z" fill="#4E9A33"/><path d="M24 64h112l-10 16-12-8-14 12-12-10-14 12-12-10-14 10-12-12z" fill="#FFC72E"/><path d="M22 64c0-30 26-44 58-44s58 14 58 44z" fill="url(#gBun)"/><path d="M38 44c8-14 24-20 42-20" stroke="#FAD29A" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#FFF4DD"><ellipse cx="58" cy="36" rx="3.4" ry="1.8" transform="rotate(-20 58 36)"/><ellipse cx="80" cy="30" rx="3.4" ry="1.8"/><ellipse cx="102" cy="38" rx="3.4" ry="1.8" transform="rotate(20 102 38)"/><ellipse cx="70" cy="48" rx="3.4" ry="1.8"/><ellipse cx="92" cy="50" rx="3.4" ry="1.8"/><ellipse cx="116" cy="52" rx="3.4" ry="1.8"/></g></svg>`,
+chicken:`<svg class="dd" viewBox="0 0 160 120" aria-hidden="true">${DEFS}${DECO}<ellipse cx="80" cy="110" rx="56" ry="7" fill="#0000001f"/><path d="M58 60c0-26 22-44 48-38s38 32 26 54-40 28-58 16l-14 14c-6 6-16-2-10-9l13-14c-4-6-5-14-5-23z" fill="url(#gChk)"/><path d="M70 50c6-14 20-20 34-18" stroke="#F2C17C" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#8E4715"><circle cx="90" cy="62" r="4"/><circle cx="108" cy="50" r="3.2"/><circle cx="112" cy="74" r="4"/><circle cx="80" cy="78" r="3.4"/><circle cx="98" cy="86" r="3"/></g><g fill="#C9722E"><circle cx="100" cy="66" r="2.6"/><circle cx="86" cy="44" r="2.2"/><circle cx="120" cy="62" r="2.4"/></g><circle cx="40" cy="98" r="7" fill="#F6EBDD"/><circle cx="33" cy="91" r="7" fill="#F6EBDD"/><path d="M26 60c-8 8-8 24 2 32" stroke="#E7A04E" stroke-width="10" fill="none" stroke-linecap="round" opacity=".0"/></svg>`,
+fries:`<svg class="dd" viewBox="0 0 160 120" aria-hidden="true">${DEFS}${DECO}<ellipse cx="80" cy="112" rx="40" ry="6" fill="#0000001f"/><g fill="url(#gFry)"><rect x="52" y="14" width="11" height="56" rx="4" transform="rotate(-10 57 42)"/><rect x="66" y="6" width="11" height="62" rx="4" transform="rotate(-3 71 37)"/><rect x="80" y="8" width="11" height="60" rx="4" transform="rotate(5 85 38)"/><rect x="94" y="16" width="11" height="54" rx="4" transform="rotate(12 99 43)"/><rect x="59" y="20" width="11" height="52" rx="4" transform="rotate(3 64 46)"/><rect x="87" y="22" width="11" height="50" rx="4" transform="rotate(-6 92 47)"/></g><path d="M46 56h68l-9 56H55z" fill="url(#gBox)"/><path d="M46 56h68l-2 12H48z" fill="#B8450C"/><path d="M66 82c4 8 24 8 28 0" stroke="#FFE2CC" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M58 62l3 46" stroke="#ffffff30" stroke-width="4"/></svg>`,
+drink:`<svg class="dd" viewBox="0 0 160 120" aria-hidden="true">${DEFS}${DECO}<ellipse cx="80" cy="114" rx="30" ry="5" fill="#0000001f"/><path d="M88 4l10 26" stroke="#2457D6" stroke-width="6" stroke-linecap="round"/><path d="M50 30h60l-8 82H58z" fill="url(#gCup)"/><path d="M54 60h52l-4 38H58z" fill="#F26B21"/><path d="M62 70c8 6 28 6 36 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="44" y="22" width="72" height="11" rx="5.5" fill="#1A1817"/><path d="M58 36l5 72" stroke="#ffffff90" stroke-width="5" stroke-linecap="round"/><g fill="#BFE6FF" opacity=".8"><circle cx="96" cy="44" r="2"/><circle cx="90" cy="52" r="1.6"/></g></svg>`,
+dessert:`<svg class="dd" viewBox="0 0 160 120" aria-hidden="true">${DEFS}${DECO}<ellipse cx="80" cy="114" rx="34" ry="5" fill="#0000001f"/><path d="M48 54h64l-8 58H56z" fill="url(#gCup)"/><path d="M50 70h60" stroke="#F26B21" stroke-width="7"/><path d="M44 54c0-14 12-18 18-18 4-14 30-16 36 0 10 0 16 8 16 18z" fill="#FFF8EE"/><path d="M58 42c8 6 20 6 30-2M64 50c12 4 26 2 36-6" stroke="#5B3420" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#2F1C12"><rect x="62" y="30" width="7" height="5" rx="1.5" transform="rotate(15 65 32)"/><rect x="84" y="34" width="7" height="5" rx="1.5"/><rect x="96" y="46" width="7" height="5" rx="1.5" transform="rotate(-20 99 48)"/><rect x="72" y="46" width="6" height="4" rx="1.5"/></g><path d="M98 6v40" stroke="#2457D6" stroke-width="5" stroke-linecap="round"/><path d="M54 58l5 50" stroke="#ffffff90" stroke-width="5" stroke-linecap="round"/></svg>`,
+breakfast:`<svg class="dd" viewBox="0 0 160 120" aria-hidden="true">${DEFS}${DECO}<ellipse cx="80" cy="110" rx="54" ry="7" fill="#0000001f"/><path d="M30 80h100c0 12-8 20-20 20H50c-12 0-20-8-20-20z" fill="#E8C38A"/><ellipse cx="80" cy="74" rx="54" ry="11" fill="#FFF9EC"/><circle cx="80" cy="72" r="13" fill="#F6B21C"/><circle cx="76" cy="68" r="4" fill="#FFD866"/><rect x="28" y="60" width="104" height="9" rx="4.5" fill="#A6492A"/><path d="M28 58c0-20 24-30 52-30s52 10 52 30z" fill="#EBCB95"/><path d="M42 44c8-8 22-12 38-12" stroke="#F7E2BC" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#fff"><circle cx="60" cy="42" r="2"/><circle cx="78" cy="38" r="2"/><circle cx="98" cy="43" r="2"/><circle cx="88" cy="50" r="2"/><circle cx="112" cy="48" r="2"/></g></svg>`,
+meal:`<svg class="dd" viewBox="0 0 160 120" aria-hidden="true">${DEFS}${DECO}<ellipse cx="80" cy="112" rx="60" ry="7" fill="#0000001f"/><path d="M26 50h108l-8 60H34z" fill="url(#gBox)"/><path d="M26 50l18-18h72l18 18z" fill="#B8450C"/><path d="M44 32L34 16h26zM116 32l10-16h-26z" fill="url(#gBox)"/><circle cx="80" cy="78" r="17" fill="#FFF1E6"/><path d="M71 81c4 7 14 7 18 0" stroke="#C24E0E" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="73" cy="73" r="2.6" fill="#C24E0E"/><circle cx="87" cy="73" r="2.6" fill="#C24E0E"/><path d="M38 56l4 48" stroke="#ffffff30" stroke-width="5"/></svg>`
+};
+const BADGE=(c,g)=>`<svg viewBox="0 0 56 56" aria-hidden="true"><path d="M28 3l6 6h9v9l6 6-6 6v9h-9l-6 6-6-6h-9v-9l-6-6 6-6V9h9z" fill="${c}"/><circle cx="28" cy="28" r="13" fill="#fff"/><text x="28" y="33" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="14" fill="${c}">${g}</text></svg>`;
+
+/* ---------- sample data ---------- */
+const MENU=[
+ {id:'b1',n:'Burger Daging Klasik 2 Lapis',c:'Burger',p:42000,a:'burger',d:'Dua patty daging, keju, selada, bawang, saus spesial.',t:['populer']},
+ {id:'b2',n:'Burger Ayam Pedas',c:'Burger',p:38000,a:'burger',d:'Fillet ayam krispi berbumbu pedas, selada, mayo.',t:['pedas','siang']},
+ {id:'b3',n:'Cheeseburger',c:'Burger',p:24000,a:'burger',d:'Patty daging, keju leleh, acar, saus tomat.',t:[]},
+ {id:'c1',n:'Ayam Goreng Krispi 1 pc',c:'Ayam',p:22000,a:'chicken',d:'Ayam goreng tepung renyah, bumbu original.',t:['populer']},
+ {id:'c2',n:'Ayam Goreng Pedas 1 pc',c:'Ayam',p:23000,a:'chicken',d:'Ayam goreng dengan bumbu pedas khas.',t:['pedas']},
+ {id:'c3',n:'Nugget Ayam 6 pc',c:'Ayam',p:27000,a:'chicken',d:'Nugget ayam dengan dua pilihan saus.',t:[]},
+ {id:'c4',n:'Ayam Gulai (menu lokal)',c:'Ayam',p:32000,a:'chicken',d:'Ayam goreng disiram kuah gulai rempah.',t:['lokal']},
+ {id:'p1',n:'Paket Burger Ayam Pedas',c:'Paket',p:52000,a:'meal',d:'Burger Ayam Pedas, kentang sedang, minuman sedang.',t:['pedas','siang','populer']},
+ {id:'p2',n:'Paket Ayam Nasi',c:'Paket',p:39000,a:'meal',d:'Ayam krispi, nasi, minuman sedang.',t:['siang']},
+ {id:'p3',n:'Paket Anak',c:'Paket',p:45000,a:'meal',d:'Burger kecil atau nugget, kentang kecil, susu, mainan.',t:['keluarga']},
+ {id:'s1',n:'Muffin Telur Sosis',c:'Sarapan',p:25000,a:'breakfast',d:'Muffin panggang, telur, sosis, keju.',t:['pagi']},
+ {id:'s2',n:'Paket Sarapan Besar',c:'Sarapan',p:38000,a:'breakfast',d:'Telur orak-arik, sosis, hash brown, roti.',t:['pagi']},
+ {id:'f1',n:'Kentang Goreng Sedang',c:'Sides',p:18000,a:'fries',d:'Kentang goreng renyah, sedikit garam.',t:['pelengkap','populer']},
+ {id:'f2',n:'Hash Brown',c:'Sides',p:12000,a:'fries',d:'Kentang parut goreng berbentuk lempeng.',t:['pelengkap']},
+ {id:'d1',n:'Es Teh Lemon',c:'Minuman',p:12000,a:'drink',d:'Teh dingin dengan perasan lemon.',t:['pelengkap']},
+ {id:'d2',n:'Kopi Susu Gula Aren',c:'Minuman',p:18000,a:'drink',d:'Espresso, susu segar, gula aren.',t:[]},
+ {id:'d3',n:'Cola Sedang',c:'Minuman',p:14000,a:'drink',d:'Minuman soda dingin.',t:['pelengkap']},
+ {id:'e1',n:'Es Krim Aduk Cokelat',c:'Dessert',p:17000,a:'dessert',d:'Es krim vanila diaduk remahan biskuit cokelat.',t:['manis','pelengkap']},
+ {id:'e2',n:'Pai Apel',c:'Dessert',p:13000,a:'dessert',d:'Pai renyah berisi apel kayu manis.',t:['manis']},
+ {id:'e3',n:'Es Krim Cone',c:'Dessert',p:7000,a:'dessert',d:'Es krim vanila lembut dalam cone.',t:['manis']}
+];
+const CATS=[['Semua','meal'],['Burger','burger'],['Ayam','chicken'],['Paket','meal'],['Sarapan','breakfast'],['Sides','fries'],['Minuman','drink'],['Dessert','dessert']];
+const today=new Date();
+const fmtD=d=>d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const addDays=n=>{const d=new Date(today);d.setDate(d.getDate()+n);return d};
+const VOUCHERS=[
+ {code:'SIANG20',t:'Diskon 20% Makan Siang',v:'20%',type:'pct',val:.2,max:15000,min:50000,ch:['Delivery','Take Away'],until:'Hari ini, 23.59',left:'Berakhir malam ini',st:'aktif'},
+ {code:'ONGKIR0',t:'Gratis Ongkir',v:'FREE',type:'ship',val:10000,min:75000,ch:['Delivery'],until:fmtD(addDays(4)),left:'Sisa 4 hari',st:'aktif'},
+ {code:'KENTANGUP',t:'Upgrade Kentang ke Besar',v:'UP',type:'flat',val:6000,min:0,ch:['Dine-in','Take Away','Drive-thru'],until:fmtD(addDays(15)),left:'Sisa 15 hari',st:'aktif'},
+ {code:'PAGI10',t:'Potongan Rp10.000 Sarapan',v:'10K',type:'flat',val:10000,min:35000,ch:['Semua layanan'],until:fmtD(addDays(-3)),left:'Dipakai',st:'used'},
+ {code:'GAJIAN',t:'Cashback Gajian 15%',v:'15%',type:'pct',val:.15,max:20000,min:60000,ch:['Delivery'],until:fmtD(addDays(-6)),left:'Kedaluwarsa',st:'exp'}
+];
+const PROMOS=[
+ {t:'Makan Siang Hemat',d:'Diskon 20% untuk pesanan makan siang, maksimal Rp15.000.',until:'Hari ini, 11.00–23.59',code:'SIANG20',bg:'#1A1817',a:'meal',tc:['Minimal belanja Rp50.000 sebelum ongkir.','Berlaku untuk Delivery dan Take Away, tidak untuk Dine-in.','Satu voucher per transaksi, tidak bisa digabung.','Batas waktu dihitung saat pembayaran diterima, bukan saat tiba di restoran.']},
+ {t:'Gratis Ongkir Akhir Pekan',d:'Ongkos kirim gratis hingga Rp10.000 untuk akun terdaftar.',until:fmtD(addDays(4)),code:'ONGKIR0',bg:'#3A2114',a:'burger',tc:['Minimal belanja Rp75.000.','Hanya untuk Delivery dalam radius 7 km.','Berlaku untuk akun terdaftar.']},
+ {t:'Paket Keluarga Hemat',d:'Hemat Rp20.000 untuk 2 Paket Anak + 2 Paket Ayam Nasi.',until:fmtD(addDays(10)),code:null,bg:'#1C2540',a:'chicken',tc:['Potongan otomatis di keranjang.','Berlaku di semua layanan.']}
+];
+const MODES=[{k:'delivery',n:'Delivery',s:'Diantar'},{k:'takeaway',n:'Take Away',s:'Ambil sendiri'},{k:'dinein',n:'Dine-in',s:'Pesan dari meja'},{k:'drive',n:'Drive-thru',s:'Ambil di jalur'}];
+const MN={delivery:'Delivery',takeaway:'Take Away',dinein:'Dine-in',drive:'Drive-thru'};
+const WADDR={delivery:'Jl. Contoh Kampus No. 12, Bandung',takeaway:'Restoran terdekat · 1,2 km',dinein:'Meja 14 · restoran terdekat',drive:'Jalur drive-thru · 1,2 km'};
+
+/* ---------- state ---------- */
+const S={cart:[],logged:false,name:'Rani',points:1250,voucher:null,mode:'delivery',pay:'gopay',fail:false,usePts:false,cat:'Semua',q:'',spicy:true,order:null,rated:false,vtab:'aktif',slide:0,
+ missions:[{t:'Pesan sebelum jam 14.00',p:0,g:1,pts:50},{t:'Beri rating pesanan',p:0,g:1,pts:30},{t:'Coba 1 menu lokal minggu ini',p:0,g:1,pts:80}],
+ badges:[{n:'Pesanan Pertama',c:'#F26B21',g:'1',on:true},{n:'Pecinta Pedas',c:'#B42318',g:'P',on:true},{n:'Pemberi Rating',c:'#2457D6',g:'★',on:false},{n:'Si Paling Siang',c:'#1F7A43',g:'S',on:false},{n:'Penjelajah Lokal',c:'#8A5A00',g:'L',on:false},{n:'7 Hari Beruntun',c:'#6E6760',g:'7',on:false}],
+ hist:[{id:'SO-24817',d:fmtD(addDays(-2)),items:['p1','e1'],tot:69000,st:'Selesai'},{id:'SO-24390',d:fmtD(addDays(-9)),items:['c1','f1','d1'],tot:52000,st:'Selesai'}],
+ ptsLog:[{d:fmtD(addDays(-2)),t:'Pesanan SO-24817',v:69},{d:fmtD(addDays(-2)),t:'Misi: beri rating',v:30},{d:fmtD(addDays(-5)),t:'Tukar: Es Krim Cone',v:-300}]};
+const item=id=>MENU.find(m=>m.id===id);
+const qtyOf=id=>(S.cart.find(c=>c.id===id)||{q:0}).q;
+const cartQty=()=>S.cart.reduce((a,c)=>a+c.q,0);
+const subtotal=()=>S.cart.reduce((a,c)=>a+item(c.id).p*c.q,0);
+const shipFee=()=>S.mode==='delivery'?10000:0;
+function discount(){const v=VOUCHERS.find(x=>x.code===S.voucher);if(!v||vOk(v))return 0;const st=subtotal();if(v.type==='pct')return Math.min(st*v.val,v.max);if(v.type==='ship')return Math.min(shipFee(),v.val);return v.val}
+const ptsCut=()=>S.usePts&&S.logged?5000:0;
+const total=()=>Math.max(0,subtotal()+shipFee()-discount()-ptsCut());
+function vOk(v){if(!v)return'';if(!(v.ch.includes('Semua layanan')||v.ch.includes(MN[S.mode])))return`Tidak berlaku untuk ${MN[S.mode]}`;if(subtotal()<v.min)return`Kurang ${rp(v.min-subtotal())} lagi`;return''}
+const hour=()=>new Date().getHours();
+const isBreakfast=()=>{const h=hour(),m=new Date().getMinutes();return h>=4&&(h<10||(h===10&&m<30))};
+
+/* ---------- UI helpers ---------- */
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;$('#toasts').append(el);while($('#toasts').children.length>2)$('#toasts').firstChild.remove();setTimeout(()=>el.remove(),3200)}
+function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('open');$('#mbox').querySelector('button,a')?.focus()}
+function close(){$('#modal').classList.remove('open')}
+function add(id,q=1,quiet){const c=S.cart.find(x=>x.id===id);c?c.q+=q:S.cart.push({id,q});if(!quiet)toast(`${item(id).n} ditambahkan`);chrome()}
+function setQ(id,d){const c=S.cart.find(x=>x.id===id);if(!c){if(d>0)add(id,1,true);return}c.q+=d;if(c.q<=0)S.cart=S.cart.filter(x=>x!==c);chrome()}
+function chrome(){const n=cartQty();$('#cartCount').textContent=n;$('#wMode').textContent=MN[S.mode];$('#wAddr').textContent=WADDR[S.mode];
+ const r=route();const show=n>0&&!['cart','checkout'].includes(r);$('#cbar').classList.toggle('show',show);document.body.classList.toggle('hasbar',show);$('#cbN').textContent=n+' item · '+MN[S.mode];$('#cbS').textContent=rp(subtotal())}
+const ctl=m=>{const q=qtyOf(m.id);const off=m.c==='Sarapan'&&!isBreakfast();return off?'<span class="chip gray">Pagi saja</span>':q?`<div class="stp2"><button data-dq="${m.id}" aria-label="Kurangi ${m.n}">−</button><b>${q}</b><button data-iq="${m.id}" aria-label="Tambah ${m.n}">+</button></div>`:`<button class="plus" data-add="${m.id}" aria-label="Tambah ${m.n}">+</button>`};
+const pc=(m,why)=>`<article class="card pc"><button class="pic" data-sheet="${m.id}" aria-label="Detail ${m.n}">${ART[m.a]}</button><div class="b">${why?`<span class="why">✦ ${why}</span>`:''}<h3>${m.n}</h3><div class="row"><span class="pr">${rp(m.p)}</span>${ctl(m)}</div></div></article>`;
+const mi=m=>`<article class="card mi"><button class="pic" data-sheet="${m.id}" aria-label="Detail ${m.n}">${ART[m.a]}</button><div class="t"><h3>${m.n}</h3><p>${m.d}</p><div class="row"><span class="pr">${rp(m.p)}</span>${ctl(m)}</div></div></article>`;
+
+/* ---------- AI recommendation (simulated) ---------- */
+function picks(n=5){const h=hour(),slot=h<11?'pagi':h<15?'siang':'';
+ return MENU.filter(m=>m.c!=='Sarapan'||isBreakfast()).map(m=>{let s=0,why='Populer di sekitarmu';
+  if(slot&&m.t.includes(slot)){s+=3;why=slot==='pagi'?'Cocok untuk sarapan':'Favorit makan siang'}
+  if(S.spicy&&m.t.includes('pedas')){s+=2;why='Karena kamu suka pedas'}
+  if(m.t.includes('populer'))s+=1.5;
+  if(S.hist.some(o=>o.items.includes(m.id))){s+=1;why='Pernah kamu pesan'}
+  if(qtyOf(m.id))s-=5;return{m,s,why}}).sort((a,b)=>b.s-a.s).slice(0,n)}
+function complete(){const c=new Set(S.cart.map(x=>item(x.id).c)),o=[];
+ if(!c.has('Sides')&&!c.has('Paket'))o.push({m:item('f1'),why:'Lengkapi dengan kentang'});
+ if(!c.has('Minuman')&&!c.has('Paket'))o.push({m:item('d1'),why:'Belum ada minuman'});
+ if(!c.has('Dessert'))o.push({m:item('e1'),why:'Sering dipesan bersama'});
+ if(o.length<3&&!c.has('Ayam'))o.push({m:item('c1'),why:'Tambah lauk'});return o.slice(0,3)}
+
+/* ---------- views ---------- */
+const V={};
+const seg=()=>`<div class="seg" role="group" aria-label="Cara pesan">${MODES.map(m=>`<button class="${S.mode===m.k?'on':''}" data-mode="${m.k}" aria-pressed="${S.mode===m.k}">${m.n}<small>${m.s}</small></button>`).join('')}</div>`;
+V.home=()=>{const greet=hour()<11?'Selamat pagi':hour()<15?'Selamat siang':hour()<18?'Selamat sore':'Selamat malam';
+ return`<section class="sec" style="padding-top:20px"><div class="wrap">
+ <p style="margin:0 0 12px"><span class="hand" style="color:var(--bink)">${greet}${S.logged?', '+S.name:''}!</span> <span class="muted">Mau makan apa hari ini?</span></p>
+ <div class="car" id="car" tabindex="0" aria-label="Promo, geser untuk melihat">${PROMOS.map((p,i)=>`<div class="slide" style="background:${p.bg}" aria-label="Promo ${i+1} dari ${PROMOS.length}"><div><span class="chip" style="background:#ffffff1f;color:#FFD9C2">Berlaku ${p.until}</span><h2>${p.t}</h2><p>${p.d}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${p.code?`<button class="btn" data-apply="${p.code}">Pakai ${p.code}</button>`:`<a class="btn" href="#menu">Pesan paket</a>`}<a class="btn ghost" style="background:transparent;color:#fff;border-color:#ffffff55" href="#promo">Syarat</a></div></div><svg class="ill dd" viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="62" r="56" fill="#ffffff10"/><circle cx="80" cy="62" r="40" fill="#F26B2122"/>${strip(ART[p.a])}</svg></div>`).join('')}</div>
+ <div class="cnav"><button class="arr" data-car="-1" aria-label="Promo sebelumnya">‹</button><div class="dots" id="dots">${PROMOS.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div><button class="arr" data-car="1" aria-label="Promo berikutnya">›</button></div>
+ </div></section>
+ <section class="sec" style="padding-top:4px"><div class="wrap">${seg()}</div></section>
+ <section class="sec" style="padding-top:4px"><div class="wrap"><div class="sh"><h2>Kategori</h2><a href="#menu">Semua menu</a></div>
+ <div class="cats">${CATS.slice(1).map(([c,a])=>`<button class="cat" data-gocat="${c}">${ART[a]}${c}</button>`).join('')}</div></div></section>
+ <section class="sec"><div class="wrap"><div class="sh"><div><span class="chip ai">✦ Rekomendasi AI</span><h2 style="margin-top:8px">Picked for You <span class="hand" style="color:var(--bink)">buat kamu~</span></h2></div><span class="muted" style="font-size:14px">Dari jam sekarang, seleramu, dan riwayat pesanan</span></div>
+ <div class="hs">${picks(6).map(x=>pc(x.m,x.why)).join('')}</div></div></section>
+ <section class="sec"><div class="wrap two">
+  <div class="card panel"><div class="sh" style="margin:0"><h3>Order Again</h3><a href="#account">Riwayat</a></div>
+  ${S.hist.slice(0,2).map(o=>`<div class="line"><div class="pic">${ART[item(o.items[0]).a]}</div><div style="flex:1"><b style="font-size:15px">${o.items.map(i=>item(i).n).join(' + ')}</b><div class="muted" style="font-size:13px">${o.d} · ${rp(o.tot)}</div></div><button class="btn dark sm" data-again="${o.id}">Pesan lagi</button></div>`).join('')}</div>
+  <div class="card panel"><div class="sh" style="margin:0"><h3>Misi hari ini</h3><a href="#rewards">Rewards</a></div>
+  ${S.missions.map(m=>`<div><div class="r" style="font-size:14px"><span>${m.p>=m.g?'✓ ':''}${m.t}</span><b style="color:var(--bink)">+${m.pts}</b></div><div class="bar" style="margin-top:6px"><i style="width:${m.p/m.g*100}%"></i></div></div>`).join('')}</div>
+ </div></section>`};
+
+V.menu=()=>{const cats=S.cat==='Semua'?CATS.slice(1).map(c=>c[0]):[S.cat];
+ const groups=cats.map(c=>[c,MENU.filter(m=>m.c===c&&m.n.toLowerCase().includes(S.q.toLowerCase()))]).filter(g=>g[1].length);
+ return`<section class="sec"><div class="wrap">
+ <div class="sh"><div><h1 class="ptitle">Menu</h1><p class="muted" style="margin:0">Memesan untuk <b style="color:var(--ink)">${MN[S.mode]}</b> · ${WADDR[S.mode]}</p></div>
+ <label class="field" style="width:min(340px,100%)"><span class="muted">Cari menu</span><input id="q" value="${S.q}" placeholder="mis. ayam, kentang"></label></div>
+ <div class="chips">${CATS.map(([c])=>`<button class="${S.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div>
+ <div class="mlay"><aside class="side" aria-label="Kategori">${CATS.map(([c])=>`<button class="${S.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join('')}</aside>
+ <div><p class="chip ${isBreakfast()?'ok':'warn'}" style="margin:0 0 6px">${isBreakfast()?'Menu sarapan tersedia sampai 10.30':'Menu sarapan hanya pukul 04.00–10.30'}</p>
+ ${groups.map(([c,l])=>`<h2 class="mgrp">${c}</h2><div class="mlist">${l.map(mi).join('')}</div>`).join('')||'<p class="muted">Menu tidak ditemukan.</p>'}
+ <p class="muted" style="font-size:13px;margin-top:18px">Nama menu, harga, dan gambar adalah contoh untuk prototipe.</p></div></div>
+ </div></section>`};
+
+V.cart=()=>{
+ if(!S.cart.length)return`<section class="sec"><div class="wrap empty">${ART.meal.replace('<svg','<svg width="180"')}<h1 class="ptitle" style="margin-top:12px">Keranjang masih kosong</h1><p class="muted">Mulai dari rekomendasi atau jelajahi menu.</p><a class="btn" href="#menu">Buka menu</a></div></section>`;
+ const v=VOUCHERS.find(x=>x.code===S.voucher);
+ return`<section class="sec"><div class="wrap"><h1 class="ptitle" style="margin-bottom:16px">Keranjang</h1><div class="two"><div style="display:flex;flex-direction:column;gap:22px">
+ <div class="card panel" style="gap:0"><div class="r" style="padding-bottom:8px"><b>${MN[S.mode]}</b><span class="muted" style="font-size:14px">${WADDR[S.mode]}</span></div>${S.cart.map(c=>{const m=item(c.id);return`<div class="line"><div class="pic">${ART[m.a]}</div><div style="flex:1"><b style="font-size:15px">${m.n}</b><div class="muted" style="font-size:14px">${rp(m.p)}</div></div>${ctl(m)}</div>`}).join('')}</div>
+ ${complete().length?`<div><span class="chip ai">✦ Rekomendasi AI</span><h2 style="font-size:24px;margin:8px 0 12px">Complete Your Meal</h2><div class="hs">${complete().map(x=>pc(x.m,x.why)).join('')}</div></div>`:''}
+ </div>
+ <aside class="card panel sum"><h3>Ringkasan</h3>
+ <div class="r"><span class="muted">Subtotal</span><b>${rp(subtotal())}</b></div><div class="r"><span class="muted">Ongkir</span><b>${rp(shipFee())}</b></div>
+ ${v?`<div class="r" style="color:var(--ok)"><span>Voucher ${v.code}</span><b>−${rp(discount())}</b></div>${vOk(v)?`<span class="chip warn">${vOk(v)}</span>`:''}`:''}
+ <div class="r" style="border-top:1px dashed var(--line);padding-top:12px;align-items:baseline"><span>Total</span><span class="tot">${rp(total())}</span></div>
+ <a class="btn blk" href="#checkout">Lanjut checkout</a>
+ <a class="btn ghost blk" href="#promo">${v?'Ganti voucher':'Pakai voucher'}</a>
+ <button class="btn ghost blk" style="color:var(--ai)" data-bot="Bisa pakai voucher SIANG20 untuk ${MN[S.mode].toLowerCase()}?">Tanya McBot soal voucher</button></aside></div></div></section>`};
+
+const PAYS=[['gopay','GoPay','#00AED6'],['ovo','OVO','#4C2A86'],['dana','DANA','#118EEA'],['va','Virtual Account','#1A1817'],['card','Kartu debit/kredit','#6E6760']];
+V.checkout=()=>{if(!S.cart.length){location.hash='cart';return''}
+ const v=VOUCHERS.find(x=>x.code===S.voucher);
+ return`<section class="sec"><div class="wrap"><h1 class="ptitle" style="margin-bottom:16px">Checkout</h1><div class="two"><div style="display:flex;flex-direction:column;gap:16px">
+ <div class="card panel"><h3>Cara pesan</h3>${seg()}
+ ${S.mode==='delivery'?`<label class="field">Alamat pengantaran<input id="addr" value="Jl. Contoh Kampus No. 12, Bandung (contoh)"></label>`:S.mode==='dinein'?`<label class="field">Nomor meja<input id="tbl" value="14" inputmode="numeric"></label>`:`<label class="field">Restoran pengambilan<select id="store"><option>Restoran terdekat · 1,2 km (contoh)</option><option>Restoran kedua · 2,8 km (contoh)</option></select></label>`}</div>
+ <div class="card panel"><h3>Akun</h3>${S.logged?`<span class="chip ok" style="align-self:flex-start">Masuk sebagai ${S.name} · poin dikumpulkan</span>`:`<p class="muted" style="margin:0">Bisa pesan sebagai tamu. Masuk dengan OTP untuk mengumpulkan poin dan memakai poin.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark" data-otp="1">Masuk dengan OTP</button><span class="chip gray" style="align-self:center">Saat ini: tamu</span></div>`}</div>
+ <div class="card panel"><h3>Voucher &amp; poin</h3>
+ ${v?`<div class="r" style="flex-wrap:wrap"><span><b>${v.code}</b> · ${v.t}</span>${vOk(v)?`<span class="chip warn">${vOk(v)}</span>`:`<span class="chip ok">Terpasang · −${rp(discount())}</span>`}</div>`:'<p class="muted" style="margin:0">Belum ada voucher.</p>'}
+ <a class="btn ghost sm" href="#promo" style="align-self:flex-start">Pilih dari Voucher Wallet</a>
+ <label class="opt ${S.usePts?'on':''}" style="${S.logged?'':'opacity:.5'}"><input type="checkbox" id="usePts" ${S.usePts?'checked':''} ${S.logged?'':'disabled'}><span><b>Pakai 500 poin (−Rp5.000)</b><br><span class="muted" style="font-size:14px">${S.logged?`Saldo ${S.points.toLocaleString('id-ID')} poin. Dipotong setelah pembayaran diterima.`:'Masuk dulu untuk memakai poin.'}</span></span></label></div>
+ <div class="card panel"><h3>Pembayaran</h3><div style="display:grid;gap:8px">${PAYS.map(([k,n,c])=>`<label class="opt ${S.pay===k?'on':''}"><input type="radio" name="pay" value="${k}" ${S.pay===k?'checked':''}><span class="pm" style="background:${c}">${n.slice(0,4).toUpperCase()}</span><b>${n}</b></label>`).join('')}</div>
+ <label class="muted" style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" id="fail" ${S.fail?'checked':''} style="width:18px;height:18px">Simulasikan pembayaran gagal (demo alur alternatif)</label></div>
+ </div>
+ <aside class="card panel sum"><h3>Ringkasan pesanan</h3>
+ ${S.cart.map(c=>`<div class="r" style="font-size:15px"><span>${c.q}× ${item(c.id).n}</span><span>${rp(item(c.id).p*c.q)}</span></div>`).join('')}
+ <div class="r" style="border-top:1px solid var(--line);padding-top:10px"><span class="muted">Subtotal</span><b>${rp(subtotal())}</b></div><div class="r"><span class="muted">Ongkir</span><b>${rp(shipFee())}</b></div>
+ ${discount()?`<div class="r" style="color:var(--ok)"><span>Voucher</span><b>−${rp(discount())}</b></div>`:''}${ptsCut()?`<div class="r" style="color:var(--ok)"><span>Poin</span><b>−${rp(ptsCut())}</b></div>`:''}
+ <div class="r" style="border-top:1px dashed var(--line);padding-top:12px;align-items:baseline"><span>Total bayar</span><span class="tot">${rp(total())}</span></div>
+ <button class="btn blk" id="payBtn">Bayar ${rp(total())}</button><p class="muted" style="font-size:13px;margin:0">Prototipe: tidak ada uang atau data yang dikirim.</p></aside></div></div></section>`};
+
+const STEPS=['Pembayaran diterima','Diterima restoran','Sedang disiapkan','Dalam perjalanan','Sampai'];
+const PICKS=['Pembayaran diterima','Diterima restoran','Sedang disiapkan','Siap diambil','Selesai'];
+const stepNames=o=>o.mode==='delivery'?STEPS:PICKS.map((s,i)=>i===3&&o.mode==='dinein'?'Diantar ke meja':s);
+V.track=()=>{const o=S.order;
+ const lookup=`<div class="card panel"><h3>Cek pesanan dengan nomor</h3><form id="lk" style="display:flex;gap:10px;flex-wrap:wrap"><input id="lkIn" style="flex:1;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:0 14px;font-size:16px;background:var(--bg)" placeholder="mis. SO-24817" aria-label="Nomor pesanan"><button class="btn dark">Cek</button></form><p class="muted" style="margin:0;font-size:14px">Untuk tamu tanpa akun. Nomor ada di konfirmasi pembayaran.</p></div>`;
+ if(!o)return`<section class="sec"><div class="wrap"><h1 class="ptitle" style="margin-bottom:16px">Pesanan</h1><div class="two"><div class="card panel empty" style="padding:36px">${ART.meal.replace('<svg','<svg width="140" style="margin:auto"')}<h3>Belum ada pesanan aktif</h3><p class="muted" style="margin:0">Pesanan yang sudah dibayar muncul di sini dengan status real-time.</p><a class="btn" href="#menu" style="align-self:center">Pesan sekarang</a></div>${lookup}</div></div></section>`;
+ const nm=stepNames(o),done=o.step>=4;
+ return`<section class="sec"><div class="wrap">
+ <div class="card" style="background:var(--deep);color:#fff;padding:clamp(20px,3vw,32px);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-end">
+ <div><span class="chip" style="background:#1F7A4333;color:#7BE0A4">● ${nm[o.step]}</span><h1 style="font-size:clamp(28px,3.6vw,40px);margin:10px 0 4px">Pesanan ${o.id}</h1><p style="margin:0;color:#CFC6BB">${MN[o.mode]} · ${o.items} item · ${rp(o.tot)} via ${o.payN}</p></div>
+ ${done?'<div class="big">Selesai</div>':`<div style="text-align:right"><div style="color:#CFC6BB;font-size:14px">Estimasi ${o.mode==='delivery'?'tiba':'siap'}</div><div class="big">${o.eta}</div><span class="chip" style="background:#2457D633;color:#A9C2FF">✦ Prediksi machine learning</span></div>`}</div>
+ <div class="card panel" style="margin-top:16px"><div class="steps">${nm.map((n,i)=>`<div class="st ${i<o.step||done?'done':i===o.step?'now':''}"><i></i>${n}</div>`).join('')}</div>
+ ${done?'':`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn dark sm" id="adv">Lanjutkan simulasi status</button><button class="btn ghost sm" data-bot="Kenapa pesananku belum berubah?">Tanya McBot</button></div>`}</div>
+ <div class="two" style="margin-top:16px"><div class="card panel"><h3>Riwayat status</h3>${o.log.slice().reverse().map(l=>`<div class="line" style="padding:8px 0"><b style="width:56px;flex:none">${l.t}</b><span>${l.s}</span></div>`).join('')}</div>
+ ${done&&!S.rated?`<div class="card panel" style="background:var(--soft)"><h3>Pesanan sampai. Beri rating?</h3><div class="stars">${[1,2,3,4,5].map(i=>`<button data-star="${i}" aria-label="${i} bintang">★</button>`).join('')}</div><p class="muted" style="margin:0">Rating menyelesaikan misi harian (+30 poin) dan membuka lencana.</p></div>`:done?`<div class="card panel" style="background:var(--oksoft)"><h3>Terima kasih!</h3><p style="margin:0">Poin pesanan dan misi sudah masuk. <a href="#rewards">Lihat Rewards</a></p></div>`:`<div class="card panel" style="background:var(--aisoft)"><h3>Notifikasi aktif</h3><p style="margin:0">Kamu diberi tahu lewat push dan email saat status berubah dan saat driver sudah dekat.</p></div>`}</div>
+ <div style="margin-top:16px">${lookup}</div></div></section>`};
+
+V.promo=()=>{const list=VOUCHERS.filter(v=>v.st===S.vtab);
+ return`<section class="sec"><div class="wrap"><h1 class="ptitle">Promo &amp; Voucher</h1><p class="muted" style="margin:0 0 18px">Batas waktu, layanan yang berlaku, dan syarat terlihat sebelum dipakai.</p>
+ <div class="two"><div style="display:flex;flex-direction:column;gap:14px">${PROMOS.map(p=>`<article class="card" style="overflow:hidden"><div style="background:${p.bg};color:#fff;padding:18px 20px;display:flex;gap:14px;align-items:center"><svg class="dd" viewBox="0 0 160 120" width="90" aria-hidden="true">${strip(ART[p.a])}</svg><div><h3 style="font-size:20px">${p.t}</h3><span class="chip" style="background:#ffffff1f;color:#FFD9C2;margin-top:6px">Berlaku ${p.until}</span></div></div><div class="panel"><p style="margin:0">${p.d}</p><details><summary style="font-weight:700;cursor:pointer">Syarat &amp; ketentuan</summary><ul style="margin:8px 0 0;padding-left:20px">${p.tc.map(t=>`<li>${t}</li>`).join('')}</ul></details>${p.code?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-apply="${p.code}">Pakai ${p.code}</button><button class="btn ghost sm" data-bot="Apa syarat promo ${p.code}?">Tanya McBot</button></div>`:''}</div></article>`).join('')}</div>
+ <div><h2 style="font-size:24px;margin-bottom:12px">Voucher Wallet</h2><div class="tabs" style="margin-bottom:12px">${[['aktif','Aktif'],['used','Terpakai'],['exp','Kedaluwarsa']].map(([k,n])=>`<button class="${S.vtab===k?'on':''}" data-vtab="${k}">${n}</button>`).join('')}</div>
+ <div style="display:flex;flex-direction:column;gap:12px">${list.map(v=>`<div class="card vch ${v.st}"><div class="l">${v.v}</div><div class="c"><b>${v.t}</b><span class="muted" style="font-size:13px">Kode ${v.code} · min. ${rp(v.min)} · ${v.ch.join(', ')}</span><span class="chip ${v.st==='aktif'?(v.left.includes('malam')?'warn':'ok'):'gray'}" style="align-self:flex-start">${v.st==='aktif'?'Aktif · '+v.left:v.left} · s.d. ${v.until}</span>${v.st==='aktif'?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-apply="${v.code}">${S.voucher===v.code?'Terpasang ✓':'Apply Voucher'}</button><button class="btn ghost sm" data-bot="Bisa pakai voucher ${v.code} untuk ${MN[S.mode].toLowerCase()}?">Bisa dipakai?</button></div>`:''}</div></div>`).join('')||'<p class="muted">Tidak ada voucher.</p>'}</div></div></div>
+ <p class="muted" style="font-size:13px;margin-top:18px">Promo dan voucher adalah contoh untuk prototipe.</p></div></section>`};
+
+V.rewards=()=>{const max=2000,pct=Math.min(100,S.points/max*100);
+ const cat=[{n:'Es Krim Cone',c:300,a:'dessert'},{n:'Kentang Goreng Sedang',c:600,a:'fries'},{n:'Burger Ayam Pedas',c:1200,a:'burger'}];
+ return`<section class="sec"><div class="wrap"><h1 class="ptitle" style="margin-bottom:16px">Rewards</h1>
+ <div class="card" style="background:var(--deep);color:#fff;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;align-items:center">
+ <div><span style="color:#CFC6BB">Poin kamu${S.logged?'':' (akun contoh)'}</span><div style="font-weight:800;font-size:clamp(48px,7vw,72px);line-height:1;margin:6px 0">${S.points.toLocaleString('id-ID')}</div><span class="chip" style="background:#ffffff1f;color:#fff">Level Silver</span>
+ <div style="margin-top:16px"><div class="bar" style="background:#ffffff26"><i style="width:${pct}%"></i></div><p style="font-size:14px;color:#CFC6BB;margin:6px 0 0">${(max-S.points).toLocaleString('id-ID')} poin lagi ke Level Gold</p></div></div>
+ <div class="badges">${S.badges.map(b=>`<div class="badge ${b.on?'':'off'}">${BADGE(b.c,b.g)}<div style="margin-top:4px;color:#E6DED4">${b.n}</div></div>`).join('')}</div></div>
+ <div class="two" style="margin-top:18px"><div style="display:flex;flex-direction:column;gap:16px">
+ <div class="card panel"><h3>Misi harian</h3>${S.missions.map(m=>`<div><div class="r" style="font-size:15px"><span>${m.p>=m.g?'✓ ':''}${m.t}</span><b style="color:var(--bink)">+${m.pts}</b></div><div class="bar" style="margin-top:6px"><i style="width:${m.p/m.g*100}%"></i></div></div>`).join('')}</div>
+ <div class="card panel"><h3>Tukar poin</h3><p class="muted" style="margin:0;font-size:14px">Poin baru dipotong setelah kamu konfirmasi dan kode tukar berhasil dibuat.</p>
+ ${cat.map(r=>`<div class="line"><div class="pic">${ART[r.a]}</div><div style="flex:1"><b style="font-size:15px">${r.n}</b><div class="muted" style="font-size:13px">${r.c} poin</div></div><button class="btn sm ${S.points<r.c?'ghost':''}" data-redeem="${r.n}|${r.c}" ${S.points<r.c?'disabled':''}>Tukar</button></div>`).join('')}</div></div>
+ <div class="card panel"><h3>Riwayat poin</h3>${S.ptsLog.map(l=>`<div class="line" style="padding:10px 0"><div style="flex:1"><b style="font-size:15px">${l.t}</b><div class="muted" style="font-size:13px">${l.d}</div></div><b style="color:${l.v>0?'var(--ok)':'var(--bad)'}">${l.v>0?'+':''}${l.v}</b></div>`).join('')}</div></div></div></section>`};
+
+const FAQ=[['Pembayaran saya masih "processing"?','Status berubah otomatis saat payment gateway mengirim notifikasi. Jika lebih dari 10 menit, McBot mengecek transaksi dan menawarkan metode lain tanpa tagihan ganda.'],['Kenapa voucher tidak bisa dipakai?','Cek layanan yang berlaku, minimal belanja, dan batas waktu di Voucher Wallet. Batas waktu dihitung saat pembayaran diterima.'],['Poin terpotong tapi penukaran gagal?','Poin baru dipotong setelah kode tukar berhasil dibuat. Jika gagal, poin tidak berkurang.'],['Tidak bisa masuk akun?','Gunakan OTP lewat nomor HP atau lanjutkan sebagai tamu. Pesanan tamu tetap bisa dilacak dengan nomor pesanan.'],['Bisa pesan dine-in dari website?','Bisa. Pilih Dine-in di beranda atau checkout lalu masukkan nomor meja.']];
+V.help=()=>`<section class="sec"><div class="wrap"><h1 class="ptitle">Pusat Bantuan</h1><p class="muted" style="margin:0 0 18px">Jawaban cepat dari McBot, 24 jam.</p>
+ <div class="two"><div class="card panel" style="gap:0"><h3 style="margin-bottom:6px">Pertanyaan umum</h3>${FAQ.map(([q,a])=>`<details class="faq"><summary>${q}</summary><p style="margin:8px 0 0">${a}</p></details>`).join('')}</div>
+ <div style="display:flex;flex-direction:column;gap:16px"><div class="card panel" style="background:var(--ai);color:#fff"><h3>Tanya McBot</h3><p style="margin:0">Cek status pembayaran, syarat voucher, masalah login, atau minta rekomendasi menu.</p><button class="btn" style="background:#fff;color:#2457D6" data-bot="1">Mulai chat</button></div>
+ <div class="card panel"><h3>Lacak pesanan</h3><p class="muted" style="margin:0">Pakai nomor pesanan untuk melihat status terbaru.</p><a class="btn dark" href="#track">Buka pelacakan</a></div></div></div></div></section>`;
+
+V.account=()=>{if(!S.logged)return`<section class="sec"><div class="wrap" style="max-width:520px"><div class="card panel" style="padding:28px"><h1 class="ptitle">Masuk ke akun</h1><p class="muted" style="margin:0">Masuk dengan OTP untuk mengumpulkan poin, menyimpan voucher, dan melihat riwayat. Pesan sebagai tamu tetap bisa.</p><button class="btn dark blk" data-otp="1">Masuk dengan OTP</button><a class="btn ghost blk" href="#menu">Lanjut sebagai tamu</a></div></div></section>`;
+ return`<section class="sec"><div class="wrap"><h1 class="ptitle" style="margin-bottom:16px">Halo, ${S.name}</h1><div class="two"><div style="display:flex;flex-direction:column;gap:16px">
+ <div class="card panel"><h3>Riwayat pesanan</h3>${S.hist.map(o=>`<div class="line"><div class="pic">${ART[item(o.items[0]).a]}</div><div style="flex:1"><b style="font-size:15px">${o.id}</b> <span class="chip ok">${o.st}</span><div class="muted" style="font-size:13px">${o.d} · ${o.items.map(i=>item(i).n).join(', ')} · ${rp(o.tot)}</div></div><button class="btn dark sm" data-again="${o.id}">Order Again</button></div>`).join('')}</div>
+ <div><span class="chip ai">✦ Rekomendasi AI</span><h2 style="font-size:22px;margin:8px 0 12px">Untukmu minggu ini</h2><div class="hs">${picks(4).map(x=>pc(x.m,x.why)).join('')}</div></div></div>
+ <div class="card panel"><h3>Profil &amp; preferensi</h3><div><span class="muted" style="font-size:13px">Nama</span><br><b>${S.name} (akun contoh)</b></div><div><span class="muted" style="font-size:13px">Nomor HP</span><br><b>0812-xxxx-0021</b></div>
+ <label class="opt ${S.spicy?'on':''}"><input type="checkbox" id="spicy" ${S.spicy?'checked':''}><span>Saya suka menu pedas<br><span class="muted" style="font-size:13px">Dipakai untuk rekomendasi</span></span></label>
+ <label class="opt on"><input type="checkbox" checked><span>Notifikasi status pesanan (push &amp; email)</span></label><button class="btn ghost" id="logout">Keluar</button></div></div></div></section>`};
+
+/* ---------- product sheet ---------- */
+function sheet(id){const m=item(id);modal(`<div style="background:var(--soft);border-radius:18px;display:grid;place-items:center;padding:12px">${ART[m.a].replace('<svg','<svg width="70%"')}</div><h2 style="font-size:24px;margin:16px 0 6px">${m.n}</h2><p class="muted" style="margin:0 0 12px">${m.d}</p>${m.c==='Paket'?`<div class="field" style="margin-bottom:12px">Minuman<select id="opt1"><option>Cola sedang</option><option>Es teh lemon</option><option>Air mineral</option></select></div>`:''}<div class="r" style="align-items:center"><span class="tot">${rp(m.p)}</span><div class="stp2"><button id="sm" aria-label="Kurangi">−</button><b id="sq">1</b><button id="sp" aria-label="Tambah">+</button></div></div><div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" data-close="1">Tutup</button><button class="btn" style="flex:1" id="sAdd" data-id="${id}">Tambah ke keranjang</button></div>`)}
+
+/* ---------- McBot (simulated conversational AI) ---------- */
+const SUG=['Bisa pakai voucher SIANG20 untuk delivery?','Status pembayaranku?','Tidak bisa masuk akun','Cara tukar poin','Rekomendasi makan siang'];
+function say(h,w='b'){const d=document.createElement('div');d.className='m '+w;d.innerHTML=h;$('#msgs').append(d);$('#msgs').scrollTop=1e6}
+function reply(q){const s=q.toLowerCase();
+ const vc=VOUCHERS.find(v=>s.includes(v.code.toLowerCase()))||(s.includes('voucher')?VOUCHERS.find(v=>v.code===S.voucher)||VOUCHERS[0]:null);
+ if(vc){if(vc.st!=='aktif')return say(`Voucher <b>${vc.code}</b> sudah ${vc.st==='used'?'terpakai':'kedaluwarsa'} (${vc.until}).<div class="acts"><a class="btn sm" href="#promo">Buka Voucher Wallet</a></div>`);
+  const m=['delivery','take away','dine-in','drive'].find(x=>s.includes(x));const ok=!m||vc.ch.includes('Semua layanan')||vc.ch.some(c=>c.toLowerCase().startsWith(m.split(' ')[0]));const short=Math.max(0,vc.min-subtotal());
+  return say(`${ok?'Bisa.':'Tidak bisa untuk layanan itu.'} <b>${vc.code}</b> berlaku untuk ${vc.ch.join(' dan ')}, min. belanja ${rp(vc.min)}, sampai ${vc.until}.${S.cart.length?(short?` Keranjangmu masih kurang ${rp(short)}.`:' Keranjangmu sudah memenuhi syarat.'):' Keranjangmu masih kosong.'}<div class="acts">${ok?`<button class="btn sm" data-apply="${vc.code}">Apply Voucher</button>`:''}<a class="btn ghost sm" href="#menu">Tambah menu</a></div>`)}
+ if(/bayar|payment|pembayaran|processing/.test(s)){if(S.order)return say(`Pembayaran pesanan <b>${S.order.id}</b> sudah <b>diterima</b> pukul ${S.order.log[0].t} lewat ${S.order.payN}. Status sekarang: ${stepNames(S.order)[S.order.step]}.<div class="acts"><a class="btn sm" href="#track">Lihat pelacakan</a></div>`);return say('Belum ada pembayaran yang diproses. Setelah kamu bayar, status berubah sendiri dari "Payment processing" ke "Payment Received", tanpa refresh.')}
+ if(/login|masuk|otp|akun/.test(s))return say('Coba masuk dengan OTP ke nomor HP. Kalau OTP belum datang dalam 60 detik, kirim ulang. Kamu juga bisa pesan sebagai tamu lalu melacak dengan nomor pesanan.<div class="acts"><button class="btn sm dark" data-otp="1">Masuk dengan OTP</button><a class="btn ghost sm" href="#menu">Pesan sebagai tamu</a></div>');
+ if(/poin|tukar|redeem|reward/.test(s))return say(`Saldo ${S.points.toLocaleString('id-ID')} poin. Saat menukar, kamu konfirmasi dulu; poin baru dipotong setelah kode tukar berhasil dibuat.<div class="acts"><a class="btn sm" href="#rewards">Buka Rewards</a></div>`);
+ if(/rekomen|lapar|makan|siang|menu/.test(s)){const p=picks(3);return say(`Ini pilihanku untukmu:<br>${p.map(x=>`• ${x.m.n} (${rp(x.m.p)}), ${x.why.toLowerCase()}`).join('<br>')}<div class="acts">${p.map(x=>`<button class="btn sm" data-add="${x.m.id}">+ ${x.m.n.split(' ').slice(0,2).join(' ')}</button>`).join('')}</div>`)}
+ if(/status|pesanan|belum|lama|order/.test(s)){if(S.order)return say(`Pesanan ${S.order.id} sekarang <b>${stepNames(S.order)[S.order.step]}</b>, estimasi ${S.order.eta}. Kalau status tidak berubah 15 menit, aku akan menghubungi restoran untukmu.<div class="acts"><a class="btn sm" href="#track">Lihat pelacakan</a></div>`);return say('Belum ada pesanan aktif. Kalau kamu tamu, masukkan nomor pesanan di halaman Pesanan.<div class="acts"><a class="btn sm" href="#track">Lacak pesanan</a></div>')}
+ say('Maaf, aku belum yakin. Aku bisa bantu soal voucher, pembayaran, login, poin, status pesanan, atau rekomendasi menu.<div class="acts"><button class="btn ghost sm" data-agent="1">Sambungkan ke agen</button></div>')}
+function ask(q){say(q.replace(/</g,'&lt;'),'u');setTimeout(()=>reply(q),450)}
+function openBot(q){$('#bot').classList.add('open');$('#botBtn').setAttribute('aria-expanded','true');if(!$('#msgs').children.length)say(`Hai${S.logged?' '+S.name:''}! Aku McBot. Mau tanya apa?`);if(q&&q!=='1')ask(q);$('#botIn').focus()}
+function shutBot(){$('#bot').classList.remove('open');$('#botBtn').setAttribute('aria-expanded','false')}
+$('#sugg').innerHTML=SUG.map(s=>`<button data-q="${s}">${s}</button>`).join('');
+
+/* ---------- payment & order simulation ---------- */
+const PAYN={gopay:'GoPay',ovo:'OVO',dana:'DANA',va:'Virtual Account',card:'Kartu'};
+const now=()=>new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+function pay(){const amt=total(),pn=PAYN[S.pay];
+ modal(`<div style="text-align:center"><span class="chip warn">Payment processing</span><h2 style="font-size:26px;margin:14px 0 6px">Menunggu konfirmasi ${pn}</h2><p class="muted">${rp(amt)} · halaman ini berubah sendiri, tidak perlu refresh.</p><div class="bar" style="margin:16px 0"><i id="pbar" style="width:8%;transition:width 2.4s"></i></div></div>`);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#pbar');if(b)b.style.width='92%'}));
+ setTimeout(()=>{
+  if(S.fail){S.fail=false;modal(`<div style="text-align:center"><span class="chip" style="background:#FDE2E2;color:#B42318">Pembayaran gagal</span><h2 style="font-size:26px;margin:14px 0 6px">${pn} menolak transaksi</h2><p class="muted">Tidak ada dana yang terpotong. Pilih metode lain untuk mencoba lagi.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" data-close="1">Pilih metode lain</button><button class="btn ghost" data-bot="Pembayaranku gagal, uangku aman?">Tanya McBot</button></div></div>`);render();return}
+  const id='SO-'+(25000+Math.floor(Math.random()*900));
+  S.order={id,mode:S.mode,items:cartQty(),tot:amt,payN:pn,step:0,eta:S.mode==='delivery'?'25–30 mnt':'8–12 mnt',log:[{t:now(),s:`Pembayaran diterima (${pn})`}],ids:S.cart.map(c=>c.id)};
+  if(S.usePts&&S.logged){S.points-=500;S.ptsLog.unshift({d:fmtD(today),t:'Dipakai di '+id,v:-500})}
+  if(S.voucher){const v=VOUCHERS.find(x=>x.code===S.voucher);if(!vOk(v)){v.st='used';v.left='Dipakai'}S.voucher=null}
+  if(hour()<14)S.missions[0].p=1;if(S.order.ids.includes('c4'))S.missions[2].p=1;
+  S.cart=[];S.usePts=false;chrome();
+  modal(`<div style="text-align:center"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#E5F5EB"/><path d="M22 37l9 9 19-20" stroke="#1F7A43" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><div><span class="chip ok" style="margin-top:8px">Payment Received</span></div><h2 style="font-size:28px;margin:12px 0 6px">Pembayaran berhasil</h2><p style="margin:0">${rp(amt)} via ${pn} · ${now()}</p><p class="muted">Nomor pesanan <b>${id}</b>. Simpan untuk melacak sebagai tamu.</p><a class="btn blk" href="#track" data-close="1">Lacak pesanan</a></div>`);
+  toast('Notifikasi: pembayaran diterima')},2600)}
+function advance(){const o=S.order;if(!o||o.step>=4)return;o.step++;const n=stepNames(o)[o.step];o.log.push({t:now(),s:n});
+ if(o.step===2)o.eta=o.mode==='delivery'?'20–25 mnt':'5–8 mnt';
+ if(o.mode==='delivery'&&o.step===3){o.eta='12–15 mnt';setTimeout(()=>toast('Notifikasi: driver sudah dekat, ±3 menit lagi'),1400)}
+ if(o.step>=4){S.hist.unshift({id:o.id,d:fmtD(today),items:o.ids,tot:o.tot,st:'Selesai'});if(S.logged){const p=Math.round(o.tot/1000);S.points+=p;S.ptsLog.unshift({d:fmtD(today),t:'Pesanan '+o.id,v:p})}}
+ toast('Status: '+n);render()}
+function otp(){modal(`<h2 style="font-size:24px;margin-bottom:6px">Masuk dengan OTP</h2><p class="muted" style="margin-top:0">Prototipe: memakai akun contoh, tidak ada nomor atau kode sungguhan yang dikirim.</p><div class="field" style="margin-bottom:12px">Nomor HP<div class="opt" style="cursor:default">0812-xxxx-0021 (akun contoh)</div></div><div class="field">Kode OTP<div style="display:flex;gap:8px">${'4821'.split('').map(d=>`<div class="opt" style="width:54px;justify-content:center;font-weight:800;font-size:22px;cursor:default">${d}</div>`).join('')}</div><span class="muted" style="font-weight:500">Kode demo terisi otomatis</span></div><div style="display:flex;gap:10px;margin-top:16px"><button class="btn ghost" data-close="1">Batal</button><button class="btn" style="flex:1" id="otpOk">Verifikasi &amp; masuk</button></div>`)}
+
+/* ---------- router ---------- */
+const ROUTES=['home','menu','promo','cart','checkout','track','rewards','help','account'];
+const route=()=>ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+function render(){const r=route(),h=V[r]();if(h)$('#app').innerHTML=h;
+ document.querySelectorAll('nav a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r||(r==='help'&&false)));chrome();bindCar()}
+function bindCar(){const c=$('#car');if(!c)return;c.onscroll=()=>{const i=Math.round(c.scrollLeft/c.clientWidth);S.slide=i;document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i))};
+ c.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();moveCar(e.key==='ArrowRight'?1:-1)}}}
+function moveCar(d){const c=$('#car');if(!c)return;const n=PROMOS.length;S.slide=(S.slide+d+n)%n;c.scrollTo({left:S.slide*c.clientWidth,behavior:'smooth'})}
+let lastR='';
+function go(){const r=route();render();if(r!==lastR){scrollTo(0,0);lastR=r}}
+addEventListener('hashchange',go);
+setInterval(()=>{if(route()==='home'&&!$('#modal').classList.contains('open')&&!document.hidden&&!matchMedia('(prefers-reduced-motion:reduce)').matches)moveCar(1)},6000);
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+ if(d.add){add(d.add);render();return}
+ if(d.iq||d.dq){setQ(d.iq||d.dq,d.iq?1:-1);render();return}
+ if(d.sheet){sheet(d.sheet);return}
+ if(d.mode){S.mode=d.mode;render();return}
+ if(d.cat){S.cat=d.cat;render();return}
+ if(d.gocat){S.cat=d.gocat;location.hash='menu';return}
+ if(d.vtab){S.vtab=d.vtab;render();return}
+ if(d.car){moveCar(+d.car);return}
+ if(d.apply){const v=VOUCHERS.find(x=>x.code===d.apply);S.voucher=v.code;const w=vOk(v);toast(w?`${v.code} disimpan · ${w}`:`${v.code} terpasang`);render();return}
+ if(d.again){const o=S.hist.find(x=>x.id===d.again);o.items.forEach(i=>add(i,1,true));toast('Pesanan sebelumnya masuk keranjang');location.hash='cart';return}
+ if(d.bot){e.preventDefault();openBot(d.bot);return}
+ if(d.otp){otp();return}
+ if(d.close){close();if(t.tagName!=='A')render();return}
+ if(d.agent){say('Menyambungkan ke agen manusia… (simulasi). Riwayat chat ini ikut dikirim supaya kamu tidak perlu mengulang.');return}
+ if(d.q){ask(d.q);return}
+ if(d.star){S.rated=true;S.missions[1].p=1;S.badges[2].on=true;if(S.logged){S.points+=30;S.ptsLog.unshift({d:fmtD(today),t:'Misi: beri rating',v:30})}toast(`Rating ${d.star} bintang · misi selesai, lencana "Pemberi Rating" terbuka`);render();return}
+ if(d.redeem){const[n,c]=d.redeem.split('|');modal(`<h2 style="font-size:24px;margin-bottom:8px">Tukar ${c} poin?</h2><p>Kamu mendapat kode tukar <b>${n}</b> yang berlaku 24 jam di kasir, kiosk, atau saat checkout.</p><p class="muted">Poin baru dipotong setelah kode berhasil dibuat.</p><div style="display:flex;gap:10px"><button class="btn ghost" data-close="1">Batal</button><button class="btn" style="flex:1" id="rdOk" data-n="${n}" data-c="${c}">Konfirmasi tukar</button></div>`);return}
+ switch(t.id){
+  case 'rdOk':{const c=+d.c;S.points-=c;S.ptsLog.unshift({d:fmtD(today),t:'Tukar: '+d.n,v:-c});modal(`<div style="text-align:center"><span class="chip ok">Kode tukar dibuat</span><h2 style="font-size:24px;margin:14px 0 6px">${d.n}</h2><div class="big" style="letter-spacing:.08em;margin:10px 0">RD-${Math.floor(100000+Math.random()*899999)}</div><p class="muted">Berlaku 24 jam. ${c} poin sudah dipotong.</p><button class="btn blk" data-close="1">Selesai</button></div>`);return}
+  case 'otpOk':S.logged=true;close();toast('Masuk sebagai Rani (akun contoh)');render();return;
+  case 'payBtn':pay();return;
+  case 'adv':advance();return;
+  case 'logout':S.logged=false;S.usePts=false;location.hash='home';return;
+  case 'botX':shutBot();$('#botBtn').focus();return;
+  case 'botBtn':$('#bot').classList.contains('open')?shutBot():openBot();return;
+  case 'where':modal(`<h2 style="font-size:24px;margin-bottom:12px">Mau pesan dengan cara apa?</h2>${seg()}<p class="muted" style="font-size:14px">Semua layanan dipesan dari website ini.</p><button class="btn blk" data-close="1">Simpan</button>`);return;
+  case 'sp':case 'sm':{const q=$('#sq');q.textContent=Math.max(1,+q.textContent+(t.id==='sp'?1:-1));return}
+  case 'sAdd':add(d.id,+$('#sq').textContent);close();render();return}
+});
+$('#mbox').addEventListener('click',e=>{const t=e.target.closest('[data-mode]');if(t){S.mode=t.dataset.mode;$('#mbox').querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('on',b===t);b.setAttribute('aria-pressed',b===t)});chrome()}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.name==='pay'){S.pay=t.value;render()}if(t.id==='usePts'){S.usePts=t.checked;render()}if(t.id==='fail')S.fail=t.checked;if(t.id==='spicy'){S.spicy=t.checked;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='botForm'){const v=$('#botIn').value.trim();if(!v)return;$('#botIn').value='';ask(v)}
+ if(e.target.id==='lk'){const v=$('#lkIn').value.trim().toUpperCase();const live=S.order&&S.order.id===v,h=S.hist.find(o=>o.id===v);toast(live?`${v}: ${stepNames(S.order)[S.order.step]}`:h?`${v}: Selesai`:`Nomor ${v||'(kosong)'} tidak ditemukan`)}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){close();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open')){close();render()}else shutBot()}});
+go();
+}
+</script>
+</body>
+</html>
